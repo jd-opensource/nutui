@@ -145,7 +145,7 @@ export default create({
         el = danmuList.value[_index]
         el?.classList?.add('nut-barrage__item')
       } else {
-        el.innerHTML = danmuList.value[_index] as string
+        el.textContent = danmuList.value[_index] as string
         el.classList.add('nut-barrage__item')
         dmContainer.value.appendChild(el)
       }
