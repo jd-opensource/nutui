@@ -127,7 +127,7 @@ const _sfc_main = create({
         el = danmuList.value[_index];
         (_a = el == null ? void 0 : el.classList) == null ? void 0 : _a.add("nut-barrage__item");
       } else {
-        el.innerHTML = danmuList.value[_index];
+        el.textContent = danmuList.value[_index];
         el.classList.add("nut-barrage__item");
         dmContainer.value.appendChild(el);
       }

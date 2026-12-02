@@ -13571,7 +13571,7 @@ const iv = /* @__PURE__ */ se(R0, [["render", rv]]), { create: uv } = ne("barrag
       var A;
       const h = e.loop ? p.value % a.value.length : p.value;
       let $ = document.createElement("view");
-      n && typeof a.value[h] == "object" ? ($ = a.value[h], (A = $ == null ? void 0 : $.classList) == null || A.add("nut-barrage__item")) : ($.innerHTML = a.value[h], $.classList.add("nut-barrage__item"), l.value.appendChild($)), Ne(() => {
+      n && typeof a.value[h] == "object" ? ($ = a.value[h], (A = $ == null ? void 0 : $.classList) == null || A.add("nut-barrage__item")) : ($.textContent = a.value[h], $.classList.add("nut-barrage__item"), l.value.appendChild($)), Ne(() => {
         var I;
         const E = $.offsetHeight;
         if ((I = $ == null ? void 0 : $.classList) == null || I.add("move"), $.style.animationDuration = `${d}ms`, $.style.top = h % r.value * (E + i.value) + 20 + "px", $.style.opacity = "1", !n) {
