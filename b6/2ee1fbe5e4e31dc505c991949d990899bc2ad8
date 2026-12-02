@@ -1,0 +1,23 @@
+.github/workflows/release-tag.yml
+  s_ced286a1304603::t_70e09887f9250f 17,39-40
+.github/workflows/release.yml
+  s_ced286a1304603::t_70e09887f9250f 5,14-16,80-83,90
+.github/workflows/release-beta.yml
+  s_ced286a1304603::t_70e09887f9250f 5,10,17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.7",
+  "base_commit_sha": "b62ee1fbe5e4e31dc505c991949d990899bc2ad8",
+  "prompts": {},
+  "sessions": {
+    "s_ced286a1304603": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a235d7-82f9-7db1-a20c-c0efe014017a",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "kongxiang01 <yangbintie.1@jd.com>"
+    }
+  }
+}
