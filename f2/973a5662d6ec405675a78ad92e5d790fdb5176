@@ -1,0 +1,19 @@
+package.json
+  s_ced286a1304603::t_47b5bd3c82641e 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.7",
+  "base_commit_sha": "f2973a5662d6ec405675a78ad92e5d790fdb5176",
+  "prompts": {},
+  "sessions": {
+    "s_ced286a1304603": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a235d7-82f9-7db1-a20c-c0efe014017a",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "kongxiang01 <yangbintie.1@jd.com>"
+    }
+  }
+}
