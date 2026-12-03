@@ -1,0 +1,44 @@
+name: Create GitHub Release
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+      channel:
+        required: true
+        type: string
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Create release for published packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          CHANNEL: ${{ inputs.channel }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists"
+            exit 0
+          fi
+          notes="$RUNNER_TEMP/release-notes.md"
+          awk -v tag="$TAG" '
+            /^(- )?## / { if (found) exit; found = ($NF == tag); next }
+            found { print }
+          ' CHANGELOG.md > "$notes"
+          args=(--target "$(git rev-parse HEAD)" --title "$TAG")
+          if grep -q '[^[:space:]]' "$notes"; then
+            args+=(--notes-file "$notes")
+          else
+            args+=(--generate-notes)
+          fi
+          if [[ "$CHANNEL" == beta ]]; then args+=(--prerelease); fi
+          gh release create "$TAG" "${args[@]}"

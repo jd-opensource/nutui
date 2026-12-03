@@ -1,56 +1,96 @@
-name: Release v4
+name: Release NutUI v4
 
 on:
   push:
-    tags:
-      - 'v4*'
+    tags: ['v4.*']
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      beta-only:
+        type: boolean
+        default: false
 
 jobs:
-  release-v4:
+  publish:
     if: github.repository == 'jd-opensource/nutui'
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
       id-token: write
+    env:
+      npm_config_registry: https://registry.npmjs.org/
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      channel: ${{ steps.version.outputs.channel }}
     steps:
       - uses: actions/checkout@v4
-      - name: Install pnpm
-        uses: pnpm/action-setup@v4
         with:
-          version: 9
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check release version
+        id: version
+        env:
+          BETA_ONLY: ${{ inputs.beta-only }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          tag="v${version}"
+          if [[ "$version" =~ ^4\.[0-9]+\.[0-9]+-beta(\.[0-9]+)?$ ]]; then
+            channel=beta
+          elif [[ "$version" =~ ^4\.[0-9]+\.[0-9]+$ && "$BETA_ONLY" != true ]]; then
+            channel=latest
+          else
+            echo "::error::Unexpected package version for this release: $version"
+            exit 1
+          fi
+          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" != "$tag" ]]; then
+            echo "::error::Expected tag $tag, got $GITHUB_REF_NAME"
+            exit 1
+          fi
+          if git show-ref --verify --quiet "refs/tags/$tag" && [[ "$(git rev-list -1 "$tag")" != "$(git rev-parse HEAD)" ]]; then
+            echo "::error::Tag $tag already points to another commit"
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "channel=$channel" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
-          cache: 'pnpm'
-          registry-url: 'https://registry.npmjs.org'
-
-      - name: Install dependencies
-        run: pnpm install
-
-      - name: Build NutUI Vue
-        run: pnpm build
-
-      - name: Publish NutUI Vue
-        run: pnpm --dir ./publish/nutui publish:latest --access public --no-git-checks
-        env:
-          NODE_AUTH_TOKEN: ${{secrets.NPM_TOKEN}}
-          NPM_CONFIG_PROVENANCE: true
-
-      - name: Build NutUI Vue Taro
-        run: pnpm build:taro
-
-      - name: Publish NutUI Vue Taro
-        run: pnpm --dir ./publish/nutui-taro publish:latest --access public --no-git-checks
-        env:
-          NODE_AUTH_TOKEN: ${{secrets.NPM_TOKEN}}
-          NPM_CONFIG_PROVENANCE: true
-
-      - name: Generate Changlog
-        run: pnpm changelog
-
-      - name: Create Release Tag
-        id: release_tag
-        uses: ncipollo/release-action@v1
+          node-version: '22'
+      - uses: pnpm/action-setup@v4
         with:
-          bodyFile: '.github/changelog.md'
+          version: 9
+      - name: Install npm with trusted publishing support
+        run: npm install --global npm@11
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm build:taro
+
+      - name: Publish Vue and Taro
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+          CHANNEL: ${{ steps.version.outputs.channel }}
+        run: |
+          for dir in publish/nutui publish/nutui-taro; do
+            (
+              cd "$dir"
+              name=$(node -p "require('./package.json').name")
+              version=$(node -p "require('./package.json').version")
+              [[ "v$version" == "$TAG" ]]
+              status=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "https://registry.npmjs.org/$name/$version")
+              case "$status" in
+                200) echo "$name@$version already published" ;;
+                404) npm publish --tag "$CHANNEL" --access public --provenance ;;
+                *) echo "::error::npm registry returned HTTP $status for $name@$version"; exit 1 ;;
+              esac
+            )
+          done
+
+  release:
+    needs: publish
+    permissions:
+      contents: write
+    uses: ./.github/workflows/release-tag.yml
+    with:
+      tag: ${{ needs.publish.outputs.tag }}
+      channel: ${{ needs.publish.outputs.channel }}
