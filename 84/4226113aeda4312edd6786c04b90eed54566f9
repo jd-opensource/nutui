@@ -1,0 +1,21 @@
+.github/workflows/sync-h5.yml
+  s_bc025227cf6303::t_d1edbc2b89b54b 16-18,44
+.github/workflows/sync-taro.yml
+  s_bc025227cf6303::t_d1edbc2b89b54b 16-18,44
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.7",
+  "base_commit_sha": "844226113aeda4312edd6786c04b90eed54566f9",
+  "prompts": {},
+  "sessions": {
+    "s_bc025227cf6303": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a23bc1-e84c-7a32-9006-b73b6d13cc54",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "kongxiang01 <1011265301@qq.com>"
+    }
+  }
+}
