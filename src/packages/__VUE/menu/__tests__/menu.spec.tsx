@@ -111,6 +111,33 @@ test('Menu: menu item disabled props: nut-menu__item classes should contain disa
   expect(barItem.classes()).toContain('disabled')
 })
 
+test('Menu: ignore option clicks when an open menu item becomes disabled', async () => {
+  const wrapper = mount({
+    template: `<nut-menu>
+      <nut-menu-item v-model="value" :disabled="disabled" :options="options1" />
+    </nut-menu>`,
+    data: () => ({ value: 0, disabled: false, options1 })
+  })
+
+  await nextTick()
+  await wrapper.get('.nut-menu__item').trigger('click')
+  const item = wrapper.getComponent(MenuItem)
+  expect(item.emitted('open')).toHaveLength(1)
+
+  await wrapper.setData({ disabled: true })
+  await wrapper.findAll('.nut-menu-item__option')[1].trigger('click')
+
+  expect(wrapper.vm.value).toBe(0)
+  expect(item.emitted('update:modelValue')).toBeUndefined()
+  expect(item.emitted('change')).toBeUndefined()
+
+  await wrapper.setData({ disabled: false })
+  await wrapper.findAll('.nut-menu-item__option')[1].trigger('click')
+  expect(wrapper.vm.value).toBe(1)
+  expect(item.emitted('change')).toEqual([[1]])
+  wrapper.unmount()
+})
+
 test('Menu: menu item title props: nut-menu__title-text html should contain custom title', async () => {
   const wrapper = mount(Menu, {
     slots: {
