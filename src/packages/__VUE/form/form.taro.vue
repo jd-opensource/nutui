@@ -113,7 +113,7 @@ const checkRule = async (item: FormRule): Promise<FormErrorMessage | boolean> =>
         return _Promise(errorMsg)
       }
     }
-    if (regex && !regex.test(String(value))) {
+    if (regex && !new RegExp(regex).test(String(value))) {
       return _Promise(errorMsg)
     }
     if (validator) {
