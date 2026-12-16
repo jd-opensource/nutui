@@ -1,6 +1,7 @@
 import { DOMWrapper, mount } from '@vue/test-utils'
 import { nextTick, ref } from 'vue'
 import { Form, FormItem, Button, Textarea, Switch, Checkbox, Rate, InputNumber, Range, Uploader } from '@nutui/nutui'
+import TaroForm from '../form.taro.vue'
 
 test('base Form', () => {
   const wrapper = mount(() => {
@@ -275,4 +276,135 @@ test('base Form Type', async () => {
   expect(formItem5.exists()).toBe(true)
   const formItem6 = wrapper.find('.nut-uploader')
   expect(formItem6.exists()).toBe(true)
+})
+
+describe.each([
+  { name: 'H5', FormComponent: Form },
+  { name: 'Taro', FormComponent: TaroForm }
+])('$name Form regex validation', ({ FormComponent }) => {
+  const mountRegexForm = (modelValue: Record<string, string>, rules: Record<string, { regex: RegExp, message: string }[]>) => {
+    const formRef = ref()
+    const wrapper = mount(() => (
+      <FormComponent modelValue={modelValue} ref={formRef} rules={rules}>
+        {Object.keys(modelValue).map(prop => (
+          <FormItem prop={prop} key={prop}>
+            <input value={modelValue[prop]} />
+          </FormItem>
+        ))}
+      </FormComponent>
+    ))
+    return { formRef, wrapper }
+  }
+
+  test.each([
+    { name: 'global', flags: 'g' },
+    { name: 'sticky', flags: 'y' },
+    { name: 'case-insensitive', flags: 'i' },
+    { name: 'ordinary', flags: '' }
+  ])('keeps repeated $name validation stable', async ({ flags }) => {
+    const regex = new RegExp('^[a-z]+$', flags)
+    const value = flags === 'i' ? 'ALPHA' : 'alpha'
+    const { formRef, wrapper } = mountRegexForm(
+      { value },
+      { value: [{ regex, message: 'letters only' }] }
+    )
+    try {
+      await nextTick()
+      for (let i = 0; i < 3; i++) {
+        expect(await formRef.value.validate()).toEqual({ valid: true, errors: [] })
+      }
+      expect(regex.lastIndex).toBe(0)
+    } finally {
+      wrapper.unmount()
+    }
+  })
+
+  test.each([
+    { name: 'global', flags: 'g' },
+    { name: 'sticky', flags: 'y' }
+  ])('accepts two fields sharing a $name regex', async ({ flags }) => {
+    const regex = new RegExp('^[a-z]+$', flags)
+    const { formRef, wrapper } = mountRegexForm(
+      { first: 'alpha', second: 'beta' },
+      {
+        first: [{ regex, message: 'letters only' }],
+        second: [{ regex, message: 'letters only' }]
+      }
+    )
+    try {
+      await nextTick()
+      expect(await formRef.value.validate()).toEqual({ valid: true, errors: [] })
+      expect(regex.lastIndex).toBe(0)
+    } finally {
+      wrapper.unmount()
+    }
+  })
+
+  test.each([
+    { name: 'global', flags: 'g' },
+    { name: 'sticky', flags: 'y' }
+  ])('preserves the caller cursor of a $name regex', async ({ flags }) => {
+    const regex = new RegExp('^[a-z]+$', flags)
+    regex.lastIndex = 2
+    const { formRef, wrapper } = mountRegexForm(
+      { value: 'alpha' },
+      { value: [{ regex, message: 'letters only' }] }
+    )
+    try {
+      await nextTick()
+      expect(await formRef.value.validate()).toEqual({ valid: true, errors: [] })
+      expect(regex.lastIndex).toBe(2)
+    } finally {
+      wrapper.unmount()
+    }
+  })
+
+  test.each([
+    { name: 'global', flags: 'g' },
+    { name: 'sticky', flags: 'y' },
+    { name: 'case-insensitive', flags: 'i' },
+    { name: 'ordinary', flags: '' }
+  ])('continues rejecting invalid input with a $name regex', async ({ flags }) => {
+    const regex = new RegExp('^[a-z]+$', flags)
+    const { formRef, wrapper } = mountRegexForm(
+      { value: '123' },
+      { value: [{ regex, message: 'letters only' }] }
+    )
+    try {
+      await nextTick()
+      for (let i = 0; i < 2; i++) {
+        expect(await formRef.value.validate()).toEqual({
+          valid: false,
+          errors: [{ prop: 'value', message: 'letters only' }]
+        })
+      }
+      expect(regex.lastIndex).toBe(0)
+    } finally {
+      wrapper.unmount()
+    }
+  })
+
+  test('keeps customProp validation scoped with a shared regex', async () => {
+    const regex = /^[a-z]+$/g
+    const { formRef, wrapper } = mountRegexForm(
+      { first: 'alpha', second: '123' },
+      {
+        first: [{ regex, message: 'letters only' }],
+        second: [{ regex, message: 'letters only' }]
+      }
+    )
+    try {
+      await nextTick()
+      expect(await formRef.value.validate('first')).toEqual({ valid: true, errors: [] })
+      expect(await formRef.value.validate('first')).toEqual({ valid: true, errors: [] })
+      expect(await formRef.value.validate('second')).toEqual({
+        valid: false,
+        errors: [{ prop: 'second', message: 'letters only' }]
+      })
+      expect(await formRef.value.validate('first')).toEqual({ valid: true, errors: [] })
+      expect(regex.lastIndex).toBe(0)
+    } finally {
+      wrapper.unmount()
+    }
+  })
 })
