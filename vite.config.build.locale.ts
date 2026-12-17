@@ -6,7 +6,7 @@ let input = {
   index: `./src/packages/locale/index`
 }
 // 动态读取file name
-;['zh-CN', 'zh-TW', 'en-US', 'id-ID'].map((file) => {
+;['zh-CN', 'zh-TW', 'en-US', 'id-ID', 'ja-JP'].map((file) => {
   input[file] = `./src/packages/locale/lang/${file}`
 })
 
