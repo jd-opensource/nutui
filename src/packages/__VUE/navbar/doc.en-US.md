@@ -43,7 +43,7 @@ app.use(Navbar)
 | title-icon | Whether to show icon in title | boolean | `false` |
 | border | Whether to show bottom border | boolean | `false` |
 | fixed | Is it pinned to the top | boolean | `false` |
-| placeholder | Whether to generate a placeholder element when fixed | boolean | `false` |
+| placeholder | Whether to generate a placeholder element when fixed | boolean | `true` |
 | safe-area-inset-top | Whether to enable top safety zone adaptation | boolean | `false` |
 | z-index | Z-index | number ｜ string | - |
 

@@ -42,7 +42,7 @@ app.use(Badge)
 | --- | --- | --- | --- |
 | value | content | string | `-` |
 | max | When value is a numeric value, the maximum value | number | `10000` |
-| z-index | badge z-index | number | `10` |
+| z-index | badge z-index | number | `9` |
 | dot | whether to dot | boolean | `false` |
 | bubble(`>v4.0.0`) | whether to bubble | Boolean | `false` |
 | hidden | whether to hide | boolean | `false` |

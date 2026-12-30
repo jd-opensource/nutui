@@ -42,7 +42,7 @@ app.use(Badge)
 | --- | --- | --- | --- |
 | value | 显示的内容 | string | `-` |
 | max | `value` 为数值时，最大值 | number | `10000` |
-| z-index | 徽标的 `z-index` 值 | number | `10` |
+| z-index | 徽标的 `z-index` 值 | number | `9` |
 | dot | 是否为小点 | boolean | `false` |
 | bubble(`>v4.0.0`) | 是否为气泡形状 | Boolean | `false` |
 | hidden | 是否隐藏 | boolean | `false` |
