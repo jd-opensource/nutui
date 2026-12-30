@@ -43,7 +43,7 @@ app.use(Watermark)
 | z-index | 追加的水印元素的 z-index | number | `2000` |
 | content | 水印文字内容 | string \| string[] | - |
 | font-color | 水印文字颜色 | string | `rgba(0, 0, 0, .15)` |
-| font-size | 文字大小 | string \| number | `16` |
+| font-size | 文字大小 | string \| number | `14` |
 | gap-x | 水印之间的水平间距 | number | `24` |
 | gap-y | 水印之间的垂直间距 | number | `48` |
 | full-page | 是否覆盖整个页面 | boolean | `true` |

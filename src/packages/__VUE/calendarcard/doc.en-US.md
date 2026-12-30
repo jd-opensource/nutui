@@ -64,7 +64,7 @@ app.use(CalendarCard)
 | v-model | Current value, choose string format for date, choose Array format for interval | `Date \| Date[]` | `-` |
 | startDate | Limit range start date | `Date` | `-` |
 | endDate | Limit range end date | `Date` | `-` |
-| firstDayOfWeek | Set the starting day of the week, 0 is Sunday, 1 is Monday | `0-6` | `1` |
+| firstDayOfWeek | Set the starting day of the week, 0 is Sunday, 1 is Monday | `0-6` | `0` |
 | disableDay | Set disable date | `(day: CalendarCardDay) => boolean` | `-` |
 
 ### Events

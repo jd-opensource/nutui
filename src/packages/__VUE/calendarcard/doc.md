@@ -64,7 +64,7 @@ app.use(CalendarCard)
 | v-model | 当前选中值，单个日期 Date 格式，多个日期/范围选择 Date[] 格式 | `Date \| Date[]` | `-` |
 | startDate | 限制范围开始日期 | `Date` | `-` |
 | endDate | 限制范围结束日期 | `Date` | `-` |
-| firstDayOfWeek | 设置周起始日，0 为周日，1 为周一 | `0-6` | `1` |
+| firstDayOfWeek | 设置周起始日，0 为周日，1 为周一 | `0-6` | `0` |
 | disableDay | 设置不可选日期 | `(day: CalendarCardDay) => boolean` | `-` |
 
 ### Events

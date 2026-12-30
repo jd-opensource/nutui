@@ -41,7 +41,7 @@ The content attribute is passed into a string array, showing a multi-line waterm
 | z-index | Z-index of the appended watermark element | number | `2000` |
 | content | Watermark text content | string \| string[] | - |
 | font-color | Watermark text color | string | `rgba(0, 0, 0, .15)` |
-| font-size | Watermark text font size | string \| number | `16` |
+| font-size | Watermark text font size | string \| number | `14` |
 | gap-x | Horizontal spacing between watermarks | number | `24` |
 | gap-y | Vertical spacing between watermarks | number | `48` |
 | full-page | Overwrite entire page | boolean | `true` |

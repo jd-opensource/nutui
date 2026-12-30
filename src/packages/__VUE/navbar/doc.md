@@ -43,7 +43,7 @@ app.use(Navbar)
 | title-icon | 标题中是否展示 `icon` | boolean | `false` |
 | border | 是否显示下边框 | boolean | `false` |
 | fixed | 是否固定到顶部 | boolean | `false` |
-| placeholder | 固定在顶部时，是否在标签位置生成一个等高的占位元素 | boolean | `false` |
+| placeholder | 固定在顶部时，是否在标签位置生成一个等高的占位元素 | boolean | `true` |
 | safe-area-inset-top | 是否开启顶部安全区适配 | boolean | `false` |
 | z-index | 导航栏 `z-index` | number ｜ string | - |
 
